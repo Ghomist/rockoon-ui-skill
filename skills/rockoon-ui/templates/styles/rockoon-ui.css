@@ -1,6 +1,6 @@
 /*
  * rockoon-ui.css — React + shadcn + Tailwind v4 应用的主题 token 与动效约定。
- * 提炼自 Rockoon（Tauri 桌面应用），网页应用同样适用。
+ * 提炼自 Rockoon（Wails 桌面应用），网页应用同样适用。
  *
  * 用法：在入口 CSS（components.json 的 tailwind.css）里整份替换，或在最上面 @import 它。
  * 依赖：tailwindcss v4、tw-animate-css、sonner。
@@ -369,4 +369,16 @@
 /* sonner：整条 toast 可点关闭（AppToaster 转发点击），给个手型 */
 [data-sonner-toast] {
   cursor: pointer;
+}
+
+/* ── 无边框窗口的拖拽区（桌面壳，见 desktop/components/app/TitleBar.tsx）──
+   Wails v2 认 --wails-draggable（可继承），Electron 认 -webkit-app-region（不继承，按元素写）。
+   交互元素一律 no-drag，否则点不动。普通网页里这几条无效、无害。 */
+[data-drag-region] {
+  --wails-draggable: drag;
+  -webkit-app-region: drag;
+}
+[data-drag-region] :is(button, a, input, select, textarea, [role="button"], [data-no-drag]) {
+  --wails-draggable: no-drag;
+  -webkit-app-region: no-drag;
 }

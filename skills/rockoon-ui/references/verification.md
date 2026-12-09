@@ -4,7 +4,7 @@
 
 1. **类型检查**：`tsc --noEmit`（`strict` + `noUnusedLocals` + `noUnusedParameters`，未使用的 import 会直接失败）。
 2. **跑起来看**：至少看 浅色 / 深色 / 一个非默认主题色 / 侧栏收起 四种状态。
-3. 只格式化自己改过的文件（对整个目录跑 prettier / rustfmt 会顺带改动大量无关文件、甚至换行符）。
+3. 只格式化自己改过的文件（对整个目录跑 prettier / gofmt 会顺带改动大量无关文件、甚至换行符）。
 
 ## 无头截图（不打扰正在开着的应用）
 
@@ -20,14 +20,21 @@ msedge --headless=new --disable-gpu --window-size=1200,760 --virtual-time-budget
 - 要点击 / 切页 / 读 DOM：用 `--remote-debugging-port` + CDP（`Runtime.evaluate`、`Page.captureScreenshot`）。
 - **不要用屏幕坐标截图**（会截到挡在前面的其它窗口）。
 
-### Tauri 应用在浏览器里跑
+### Wails 应用在浏览器里跑
 
-只起 vite，用 CDP 的 `Page.addScriptToEvaluateOnNewDocument` 注入一个假的 `window.__TAURI_INTERNALS__`：
-实现 `invoke(cmd, args)` 返回假数据、`transformCallback`、以及 `plugins.path.sep` 等插件需要的字段。
-按需让 `read_*` 类命令返回合理的默认值（返回 null 很可能让页面崩）。
+只起 vite（`pnpm dev`），在页面脚本执行前注入假的 Wails 全局对象（CDP 的
+`Page.addScriptToEvaluateOnNewDocument`，或 dev 专用的一段 `<script>`）：
 
-想截真实窗口：`WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9223 pnpm tauri dev`，再连 `http://127.0.0.1:9223/json`。
-注意 single-instance 插件会把新启动的 dev 进程转发给用户已开的应用。
+```js
+window.runtime = { EventsOnMultiple: () => () => {}, EventsOff() {}, WindowIsMaximised: async () => false,
+                   WindowMinimise() {}, WindowToggleMaximise() {}, Quit() {} /* 按需补 */ };
+window.go = { app: { App: { AppVersion: async () => "0.0.0-dev", ReadOptions: async () => ({ /* 合理的默认值 */ }) } } };
+```
+
+按需让读取类方法返回合理的默认值（返回 null 很可能让页面崩）。平台层写得薄，需要假的东西就少。
+
+想截真实窗口：`WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9223 wails dev`（Windows / WebView2），
+再连 `http://127.0.0.1:9223/json`。单实例锁会把新启动的进程转发给用户已开的应用——别关用户的。
 
 ## 常见坑
 
@@ -46,3 +53,5 @@ msedge --headless=new --disable-gpu --window-size=1200,760 --virtual-time-budget
 | 数字输入框把 `NaN` 写进配置 | 清空 / 非法输入时不写回（SchemaForm 已处理） |
 | 下拉选完值变成字符串 | Radix Select 只认字符串，原值是数字要转回（SchemaForm 已处理） |
 | Dialog 控制台告警缺 Description | Radix 要求有 `DialogDescription`，没有可见描述时放一个 `sr-only` 的 |
+| 长页面滚动卡顿 | sticky 半透明页头 / backdrop-blur / 大半径 filter blur / 选中态改字重，见 motion.md「WebView 性能」 |
+| 无边框窗口某个按钮点不动 | 它在拖拽区里且不是 button/a/input 等标签，加 `data-no-drag` |

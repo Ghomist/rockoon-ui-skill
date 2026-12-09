@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { Bell, Bug, Palette, Settings2, User } from "lucide-react";
-import PageHeader from "@/components/app/PageHeader";
+import ScrollPage from "@/components/app/ScrollPage";
 import FormSection from "@/components/app/FormSection";
 import SchemaForm, { field, type SchemaItem } from "@/components/app/SchemaForm";
 import SectionNav, { type SectionNavItem } from "@/components/app/SectionNav";
@@ -64,7 +64,7 @@ export default function SettingsPage() {
     },
     {
       type: "slider",
-      label: "模糊",
+      label: "间距",
       field: field(blur, v => setPref({ blur: v })),
       max: 20,
       format: v => `${v}px`
@@ -146,27 +146,27 @@ export default function SettingsPage() {
   ];
 
   return (
-    <div ref={scrollRef} className="h-full overflow-auto">
-      <PageHeader icon={Settings2} title="设置" subtitle="SchemaForm / SectionNav 示例" sticky />
-      <div className="mx-auto flex w-full max-w-4xl gap-4 p-5 lg:p-6">
-        <aside className="sticky top-20 hidden h-fit w-44 shrink-0 md:block">
-          <SectionNav items={SECTIONS} activeId={active} onSelect={scrollToSection} />
-        </aside>
-        <div className="stagger flex min-w-0 flex-1 flex-col gap-4 pb-[40vh]">
-          <FormSection id="appearance" icon={Palette} title="外观">
-            <SchemaForm items={appearance} />
-          </FormSection>
-          <FormSection id="account" icon={User} title="账户" description="本地账户，不会上传">
-            <SchemaForm items={account} />
-          </FormSection>
-          <FormSection id="notify" icon={Bell} title="通知">
-            <SchemaForm items={notify} />
-          </FormSection>
-          <FormSection id="debug" icon={Bug} title="调试" badge="dev">
-            <SchemaForm items={debug} />
-          </FormSection>
-        </div>
-      </div>
-    </div>
+    <ScrollPage
+      icon={Settings2}
+      title="设置"
+      subtitle="ScrollPage / SchemaForm / SectionNav 示例"
+      scrollRef={scrollRef}
+      nav={<SectionNav items={SECTIONS} activeId={active} onSelect={scrollToSection} />}
+    >
+      <FormSection id="appearance" icon={Palette} title="外观">
+        <SchemaForm items={appearance} />
+      </FormSection>
+      <FormSection id="account" icon={User} title="账户" description="本地账户，不会上传">
+        <SchemaForm items={account} />
+      </FormSection>
+      <FormSection id="notify" icon={Bell} title="通知">
+        <SchemaForm items={notify} />
+      </FormSection>
+      <FormSection id="debug" icon={Bug} title="调试" badge="dev">
+        <SchemaForm items={debug} />
+      </FormSection>
+      {/* 留白：让最后一节也能滚到顶部，目录高亮能走到它 */}
+      <div className="h-[40vh]" aria-hidden />
+    </ScrollPage>
   );
 }

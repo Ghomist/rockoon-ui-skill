@@ -5,14 +5,14 @@ import { cn } from "@/lib/utils";
  * 每个页面顶部统一的标题栏：图标块 + 页面名 + 副标题 + 右侧操作。
  * 新页面一律用它（或用包了它的 ListPage），不要手写 header。
  *
- * 表单类长页面传 `sticky`，滚动时标题栏吸顶（半透明 + 模糊，背景动效透出来）。
+ * 页头**放在滚动容器外面**（见 FormPage / ListPage），不要做成 sticky：
+ * 吸顶 + 半透明 + backdrop-blur 在 WebView 里每滚一帧都要重绘模糊，长页面会明显卡。
  */
 export default function PageHeader({
   icon: Icon,
   title,
   subtitle,
   actions,
-  sticky,
   className
 }: {
   icon?: ComponentType<{ className?: string }>;
@@ -21,14 +21,12 @@ export default function PageHeader({
   subtitle?: ReactNode;
   /** 右侧操作，一般放 <Toolbar> 那套：次要操作是图标按钮，主操作是实心按钮放最右 */
   actions?: ReactNode;
-  sticky?: boolean;
   className?: string;
 }) {
   return (
     <header
       className={cn(
-        "flex shrink-0 items-center gap-3 border-b bg-background/85 px-5 py-3 backdrop-blur-sm",
-        sticky && "sticky top-0 z-10",
+        "flex shrink-0 items-center gap-3 border-b bg-background/95 px-5 py-3",
         className
       )}
     >

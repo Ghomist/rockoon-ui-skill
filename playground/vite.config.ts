@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "node:path";
 
-// Tauri 项目里通常还会固定端口：server: { port: 1420, strictPort: true }
+// 桌面壳（Wails 的 frontend:dev:serverUrl）要固定端口：strictPort 让端口被占时直接失败
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   clearScreen: false,

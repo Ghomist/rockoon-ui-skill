@@ -12,6 +12,7 @@ export interface SectionNavItem {
 
 /**
  * 长表单页左侧的目录：当前节高亮 + 左侧主色竖条（和侧栏选中态一致）。
+ * 一般放进 <FormPage nav={...}>。
  * 配 useScrollSpy + scrollToSection 使用：
  *
  * ```tsx
@@ -42,12 +43,19 @@ export default function SectionNav({
             size="sm"
             aria-current={active ? "location" : undefined}
             className={cn(
-              "relative h-8 justify-start gap-2 font-normal text-muted-foreground hover:text-foreground",
-              active &&
-                "bg-accent font-medium text-accent-foreground before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-primary [&_svg]:text-primary"
+              // 字重固定 font-medium：选中时改字重会让文字重排（滚动联动高亮时每次切换都触发布局）
+              "relative h-8 justify-start gap-2 font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground",
+              active && "bg-accent text-accent-foreground [&_svg]:text-primary"
             )}
             onClick={() => onSelect(item.id)}
           >
+            <span
+              aria-hidden
+              className={cn(
+                "pointer-events-none absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-primary transition-opacity duration-150",
+                active ? "opacity-100" : "opacity-0"
+              )}
+            />
             {Icon && <Icon className="size-4 shrink-0" />}
             <span className="truncate">{item.label}</span>
             {item.badge && (

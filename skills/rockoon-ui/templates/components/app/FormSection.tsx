@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 
 /**
  * 表单页的一个分区卡片：图标 + 标题 + [徽标] + 说明，下面放 <SchemaForm> 或任意内容。
- * 表单页 = <PageHeader sticky> + `.stagger` 容器里一串 FormSection。
+ * 表单页 = <FormPage> 里一串 FormSection。
  *
  * `id` 给 SectionNav / useScrollSpy 定位用（自带 scroll-mt-4）。
  */
@@ -33,7 +33,7 @@ export default function FormSection({
   children?: ReactNode;
 }) {
   return (
-    <Card id={id} className="scroll-mt-4 gap-4 bg-card/80 py-5 backdrop-blur-[2px]">
+    <Card id={id} className="scroll-mt-4 gap-4 bg-card/92 py-5">
       <CardHeader className="px-5">
         <CardTitle className="flex items-center gap-2.5 text-[15px]">
           {Icon && (

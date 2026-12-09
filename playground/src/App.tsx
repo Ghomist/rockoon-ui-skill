@@ -28,7 +28,7 @@ const entries: SidebarEntry[] = [
     label: "打开新窗口",
     icon: Boxes,
     external: true,
-    onClick: () => message.info("这里可以打开第二个 Tauri 窗口")
+    onClick: () => message.info("这里可以打开新窗口或外部链接")
   },
   { kind: "section", label: "应用" },
   { kind: "link", label: "设置", to: "/settings", icon: Settings }

@@ -4,7 +4,7 @@
  *
  *   node install.mjs <项目根目录> [--src src] [--desktop] [--force] [--dry-run]
  *
- * - --desktop：额外拷贝桌面壳组件（templates/desktop/，自定义标题栏 + 窗口按钮，需要 @tauri-apps/api）。
+ * - --desktop：额外拷贝桌面壳组件（templates/desktop/：无边框标题栏 + 窗口按钮 + 窗口宿主适配器，默认对接 Wails v2）。
  * - 默认不覆盖已存在的文件（项目里改过的版本优先）；--force 覆盖。
  * - 模板里的导入用 `@/` 别名（shadcn 的默认约定），项目需配好 `@/* -> src/*`。
  * - 只打印需要安装的东西，不替你跑 pnpm / shadcn。
@@ -93,8 +93,7 @@ const needed = [
   "tailwind-merge",
   "tailwindcss",
   "@tailwindcss/vite",
-  "tw-animate-css",
-  ...(desktop ? ["@tauri-apps/api"] : [])
+  "tw-animate-css"
 ];
 const missingDeps = needed.filter(d => !deps[d]);
 if (missingDeps.length) {

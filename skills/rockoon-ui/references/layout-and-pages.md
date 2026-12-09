@@ -15,7 +15,8 @@
 
 - 根容器 `flex h-screen flex-col`，中间 `relative flex flex-1 overflow-hidden`，只有 `main` 滚动。
 - 背景层放在 main **外面**、路由外面：切页不重挂载，内容高度也撑不动它。
-- 半透明层级：标题栏 / 侧栏 `/85`，页头 `/85`，列表区 `/70`，卡片 `/80`。背景是氛围，不能影响可读性。
+- 半透明层级：标题栏 / 侧栏 `/95`，页头 `/95`，列表区 `/70`，卡片 `/92`，都不加模糊。背景是氛围，不能影响可读性。
+- **页头永远在滚动容器外面**：页面根 `flex h-full flex-col overflow-hidden`，页头 `shrink-0`，下面一个 `min-h-0 flex-1 overflow-y-auto` 的滚动区。`ListPage`、`ScrollPage` 都是这个结构。
 
 ## 侧栏
 
@@ -55,17 +56,18 @@
 ### 表单 / 设置页
 
 ```tsx
-<div className="flex min-h-full flex-col">
-  <PageHeader icon={Settings2} title="设置" subtitle={`v${version}`} sticky />
-  <div className="stagger mx-auto flex w-full max-w-3xl flex-col gap-4 p-5 lg:p-6">
-    <FormSection icon={Palette} title="外观"><SchemaForm items={appearance} /></FormSection>
-    <FormSection icon={Wifi} title="网络" description="..."><SchemaForm items={network} /></FormSection>
-  </div>
-</div>
+const scrollRef = useRef<HTMLDivElement>(null);
+const active = useScrollSpy(SECTIONS.map(s => s.id), scrollRef);
+
+<ScrollPage icon={Settings2} title="设置" subtitle={`v${version}`} scrollRef={scrollRef}
+  nav={<SectionNav items={SECTIONS} activeId={active} onSelect={scrollToSection} />}>
+  <FormSection id="appearance" icon={Palette} title="外观"><SchemaForm items={appearance} /></FormSection>
+  <FormSection id="network" icon={Wifi} title="网络" description="..."><SchemaForm items={network} /></FormSection>
+</ScrollPage>
 ```
 
-- 内容限宽 `max-w-3xl`（有左侧目录时 `max-w-4xl`），居中。
-- 分区多（≥5）时加左侧 `SectionNav` + `useScrollSpy`，aside `sticky top-20 hidden md:block`。
+- 内容自动居中限宽（无目录 `max-w-3xl`，有目录 `max-w-4xl`），`.stagger` 依次浮现。
+- 分区多（≥5）时传 `nav`：左侧目录固定在滚动区外（md 以下隐藏），`useScrollSpy` 联动高亮。最后加一段留白，让最后一节也能滚到顶。
 - 一行一项：左标签（`?` 悬停说明放细节，不要把说明塞进标签），右控件。下拉 `w-60`，数字框 `w-28/32`。
 - 复杂设置（代理、账号）别全摊在表单里：一行一个按钮，按钮文字写当前状态（「系统代理」），点开 Dialog 改。
 - 平台 / 能力不支持的项用 `hidden: true` 隐藏，整个分区不支持就不渲染分区。
@@ -73,7 +75,7 @@
 
 ### 概览 / 首页
 
-- `PageHeader` 右侧放全局主操作（「启动」）。
+- 同样用 `ScrollPage`（`width="max-w-4xl"`），`actions` 放全局主操作（「启动」）。
 - 上面一排 `StatTile`（3 列），下面 `TileGrid` 放快捷设置：每个 `Tile` 右侧一个控件（开关 / 按钮 / 下拉），说明一行、截断。
 - 整块可点的 Tile（跳转）不要再放控件。
 

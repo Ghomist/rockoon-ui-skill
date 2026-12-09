@@ -2,18 +2,19 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Copy, Minus, Square, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { inTauri, isMac } from "@/lib/rockoon-ui/platform";
+import { isMac } from "@/lib/rockoon-ui/platform";
+import { getWindowHost } from "@/lib/rockoon-ui/window-host";
 
 /**
- * 自定义标题栏（tauri.conf.json 里窗口 `decorations: false`）。
+ * 无边框窗口的自定义标题栏（Wails：`options.App{ Frameless: true }`）。
  *
- * - 除了按钮 / 下拉，其余区域都带 `data-tauri-drag-region`，按住即可拖动窗口。
- *   注意 drag region 不会继承：每一层容器都要自己带上这个属性。
+ * - 拖拽：带 `data-drag-region` 的元素可以按住拖动窗口。rockoon-ui.css 把它映射成
+ *   Wails 的 `--wails-draggable: drag`（Electron 的 `-webkit-app-region: drag` 也一并写了），
+ *   里面的 button / a / input 等自动 no-drag。CSS 变量会继承，所以只在 header 上标一次即可。
  * - `items-stretch`：右侧窗口按钮靠它撑满整条 header。
- * - macOS 用系统红绿灯（tauri.macos.conf.json 设 `titleBarStyle: "Overlay"` +
- *   `hiddenTitle: true`），左侧让出 ~84px，不画自己的窗口按钮。
- * - Tauri capabilities 需要 `core:window:allow-start-dragging`、`allow-minimize`、
- *   `allow-toggle-maximize`、`allow-close`、`allow-is-maximized`。
+ * - macOS：Wails 用 `mac.Options{ TitleBar: mac.TitleBarHiddenInset() }` 保留系统红绿灯，
+ *   左侧让出 ~84px（pl-21），不画自己的窗口按钮。
+ * - 不透明底（/95），**不要 backdrop-blur**：标题栏下面是会动的背景层，模糊每帧都要重算。
  */
 export default function TitleBar({
   brand,
@@ -29,30 +30,24 @@ export default function TitleBar({
   actions?: ReactNode;
   className?: string;
 }) {
+  const showControls = !isMac && !!getWindowHost();
   return (
     <header
-      data-tauri-drag-region
+      data-drag-region
       className={cn(
-        "relative z-20 flex h-12 shrink-0 items-stretch gap-4 border-b bg-sidebar/85 pr-2 backdrop-blur-sm",
+        "relative z-20 flex h-12 shrink-0 items-stretch gap-4 border-b bg-sidebar/95 pr-2",
         isMac ? "pl-21" : "pl-3.5",
         className
       )}
     >
-      <div data-tauri-drag-region className="flex items-center gap-2.5">
-        {brand}
-      </div>
-      <div
-        data-tauri-drag-region
-        className="flex flex-1 items-center justify-center"
-      >
-        {center}
-      </div>
-      <div data-tauri-drag-region className="flex items-center gap-2">
+      <div className="flex items-center gap-2.5">{brand}</div>
+      <div className="flex flex-1 items-center justify-center">{center}</div>
+      <div className="flex items-center gap-2">
         {actions}
-        {!isMac && actions && (
+        {showControls && actions && (
           <span className="pointer-events-none mx-1 h-5 w-px bg-border" />
         )}
-        {!isMac && <WindowControls />}
+        {showControls && <WindowControls />}
       </div>
     </header>
   );
@@ -87,37 +82,26 @@ export function AppBrand({
 
 /**
  * 最小化 / 最大化-还原 / 关闭。和 header 里其它图标按钮同一套样式（ghost + icon-sm），
- * 只有关闭按钮悬停变红（Windows 惯例）。不在 Tauri 里（浏览器预览）时不渲染。
+ * 只有关闭按钮悬停变红（Windows 惯例）。没有窗口宿主（浏览器预览）时不渲染。
  */
 export function WindowControls() {
+  const host = getWindowHost();
   const [maximized, setMaximized] = useState(false);
 
   useEffect(() => {
-    if (!inTauri) return;
-    let unlisten: (() => void) | undefined;
-    let disposed = false;
-    void (async () => {
-      const { getCurrentWindow } = await import("@tauri-apps/api/window");
-      const win = getCurrentWindow();
-      setMaximized(await win.isMaximized());
-      const off = await win.onResized(async () =>
-        setMaximized(await win.isMaximized())
-      );
-      if (disposed) off();
-      else unlisten = off;
-    })();
+    if (!host) return;
+    let alive = true;
+    const refresh = () =>
+      void host.isMaximized().then(v => alive && setMaximized(v));
+    refresh();
+    const off = host.onResized(refresh);
     return () => {
-      disposed = true;
-      unlisten?.();
+      alive = false;
+      off();
     };
-  }, []);
+  }, [host]);
 
-  if (!inTauri) return null;
-
-  const call = (fn: "minimize" | "toggleMaximize" | "close") => async () => {
-    const { getCurrentWindow } = await import("@tauri-apps/api/window");
-    await getCurrentWindow()[fn]();
-  };
+  if (!host) return null;
 
   const base = "cursor-pointer text-muted-foreground";
   return (
@@ -127,7 +111,7 @@ export function WindowControls() {
         size="icon-sm"
         className={base}
         aria-label="Minimize"
-        onClick={call("minimize")}
+        onClick={() => void host.minimize()}
       >
         <Minus />
       </Button>
@@ -136,16 +120,23 @@ export function WindowControls() {
         size="icon-sm"
         className={base}
         aria-label={maximized ? "Restore" : "Maximize"}
-        onClick={call("toggleMaximize")}
+        onClick={() => void host.toggleMaximize()}
       >
-        {maximized ? <Copy className="size-3.5" /> : <Square className="size-3.5" />}
+        {maximized ? (
+          <Copy className="size-3.5" />
+        ) : (
+          <Square className="size-3.5" />
+        )}
       </Button>
       <Button
         variant="ghost"
         size="icon-sm"
-        className={cn(base, "hover:bg-red-600 hover:text-white dark:hover:bg-red-600")}
+        className={cn(
+          base,
+          "hover:bg-red-600 hover:text-white dark:hover:bg-red-600"
+        )}
         aria-label="Close"
-        onClick={call("close")}
+        onClick={() => void host.close()}
       >
         <X />
       </Button>

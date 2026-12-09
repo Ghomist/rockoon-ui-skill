@@ -7,29 +7,40 @@ import { useId } from "react";
  *
  * 新背景的规则：
  * - 动整层用 CSS transform（.bg-drift-*），不要用 SMIL / 每帧改 SVG 属性；
+ * - 柔边用 radial-gradient，不用大半径 filter: blur；会动的层加 will-change-transform；
  * - JS 驱动的（canvas、定时器）在 AppBackground 里登记到 SCRIPTED，失焦时整个卸掉；
  * - canvas 拿不到 oklch，用 usePrimaryColor() 取 hex。
  */
 
-/** 极光：几团很淡的主色光晕缓慢漂移；后两团把色相偏开一点，避免单调 */
+/**
+ * 极光：几团很淡的主色光晕缓慢漂移；后两团把色相偏开一点，避免单调。
+ * 用 radial-gradient 画柔边，**不要用 filter: blur(100px+)**：超大半径模糊在 WebView 里
+ * 每帧重算，漂移动画和页面滚动都会卡。
+ */
 export function AuroraBackground() {
+  const blob = (color: string) => ({
+    background: `radial-gradient(circle, ${color} 0%, transparent 68%)`
+  });
   return (
-    <div className="absolute inset-0 overflow-hidden">
-      <div className="bg-drift-a absolute -top-[30%] -left-[15%] size-[70vmax] rounded-full bg-primary opacity-[0.2] blur-[110px] dark:opacity-[0.22]" />
+    <div className="absolute inset-0 overflow-hidden contain-strict">
       <div
-        className="bg-drift-b absolute -right-[20%] -bottom-[35%] size-[65vmax] rounded-full opacity-[0.17] blur-[120px] dark:opacity-[0.18]"
-        style={{ background: "oklch(from var(--primary) l c calc(h + 55))" }}
+        className="bg-drift-a absolute -top-[30%] -left-[15%] size-[78vmax] rounded-full opacity-[0.14] will-change-transform dark:opacity-[0.16]"
+        style={blob("var(--primary)")}
       />
       <div
-        className="bg-drift-c absolute top-[30%] left-[40%] size-[35vmax] rounded-full opacity-[0.12] blur-[90px] dark:opacity-[0.13]"
-        style={{ background: "oklch(from var(--primary) l c calc(h - 40))" }}
+        className="bg-drift-b absolute -right-[20%] -bottom-[35%] size-[72vmax] rounded-full opacity-[0.12] will-change-transform dark:opacity-[0.13]"
+        style={blob("oklch(from var(--primary) l c calc(h + 55))")}
+      />
+      <div
+        className="bg-drift-c absolute top-[28%] left-[38%] size-[42vmax] rounded-full opacity-[0.09] will-change-transform dark:opacity-[0.1]"
+        style={blob("oklch(from var(--primary) l c calc(h - 40))")}
       />
     </div>
   );
 }
 
 /** 等距方块阵列（静止）：顶面最亮、左侧面次之，有一点立体感；四周用 mask 渐隐 */
-export function IsometricBackground({ size = 26 }: { size?: number }) {
+export function IsometricBackground({ size = 34 }: { size?: number }) {
   const id = useId().replace(/:/g, "");
   const a = size;
   const W = a * Math.sqrt(3);
@@ -47,11 +58,11 @@ export function IsometricBackground({ size = 26 }: { size?: number }) {
       <g key={`${cx}-${cy}`}>
         <polygon
           points={`${top} ${ur} ${c} ${ul}`}
-          className="fill-primary/[0.06] dark:fill-primary/[0.07]"
+          className="fill-primary/[0.025] dark:fill-primary/[0.03]"
         />
         <polygon
           points={`${ul} ${c} ${bottom} ${ll}`}
-          className="fill-primary/[0.025] dark:fill-primary/[0.03]"
+          className="fill-primary/[0.01] dark:fill-primary/[0.015]"
         />
         <polygon points={`${top} ${ur} ${lr} ${bottom} ${ll} ${ul}`} fill="none" />
         <polyline points={`${ul} ${c} ${ur}`} fill="none" />
@@ -62,7 +73,7 @@ export function IsometricBackground({ size = 26 }: { size?: number }) {
 
   return (
     <svg
-      className="absolute inset-0 size-full stroke-primary/[0.13] [mask-image:radial-gradient(ellipse_75%_70%_at_50%_45%,black,transparent)] dark:stroke-primary/[0.12]"
+      className="absolute inset-0 size-full stroke-primary/[0.055] [mask-image:radial-gradient(ellipse_75%_70%_at_50%_45%,black,transparent)] dark:stroke-primary/[0.06]"
       strokeWidth={1}
     >
       <defs>

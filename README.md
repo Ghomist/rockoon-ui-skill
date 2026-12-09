@@ -1,7 +1,7 @@
 # rockoon-ui-skill
 
 一套 **React + shadcn/ui + Tailwind v4 + zustand** 应用型前端的样式设计参考、预制组件与可运行示例，
-提炼自 [Rockoon](https://github.com/Ghomist/Rockoon)（一个 Tauri 桌面启动器）的界面实践。
+提炼自 [Rockoon](https://github.com/Ghomist/Rockoon)（Go + Wails 的桌面启动器）的界面实践；网页应用同样适用。
 
 同时也是一个 [Claude Code skill](https://docs.claude.com/en/docs/claude-code/skills)：装上之后，让 AI 写界面时自动遵守这套规范、复用这些组件。
 
@@ -12,10 +12,10 @@
 ## 里面有什么
 
 - **主题 token**：只靠 `--h / --c / --nc` 三个变量推出全部 oklch 颜色；8 个主题色预设；明暗 + 主题色切换走 View Transition 整页淡化。
-- **应用骨架**：可收起侧栏（滑动选中指示器、分组标题、徽标）、页头、背景层，可选的 Tauri 自定义标题栏。
-- **页面模式**：列表页（`ListPage` + `ListRow` + 工具栏 + 空状态）、表单页（`FormSection` + 声明式 `SchemaForm` + 滚动目录）、概览页（`Tile` / `StatTile`）。
+- **应用骨架**：可收起侧栏（滑动选中指示器、分组标题、徽标）、固定页头 + 只滚内容区的页面骨架、背景层，可选的无边框窗口标题栏（默认对接 Wails v2，窗口适配器可换 Electron / Tauri）。
+- **页面模式**：列表页（`ListPage` + `ListRow` + 工具栏 + 空状态）、表单页（`ScrollPage` + `FormSection` + 声明式 `SchemaForm` + 滚动目录）、概览页（`Tile` / `StatTile`）。
 - **反馈**：`message.*`（sonner）与 `dialog.*` / `await dialog.confirm()`（zustand store + 全局宿主，支持异步确认）。
-- **动效约定**：切页、依次浮现、背景漂移；窗口失焦自动暂停；尊重减少动态效果。
+- **动效与 WebView 性能**：切页、依次浮现、背景漂移；窗口失焦自动暂停；不用 backdrop-blur / 大半径模糊、选中态不改字重等实测过的滚动性能规则。
 - **踩坑记录**：Tailwind v4 跳过 gitignore 文件、HMR 双份 store、View Transition 互相打断……
 
 ## 目录
@@ -49,7 +49,7 @@ node skills/rockoon-ui/scripts/install.mjs <你的项目> [--desktop]
 ```
 
 - 需要项目已 `shadcn init`（new-york）且配好 `@/* → src/*` 别名。
-- 默认不覆盖已有文件；`--force` 覆盖；`--desktop` 额外带上 Tauri 标题栏。
+- 默认不覆盖已有文件；`--force` 覆盖；`--desktop` 额外带上无边框窗口标题栏和窗口适配器（Wails v2）。
 - 脚本会打印缺少的 npm 依赖和 `shadcn add` 命令。
 
 ### 跑示例
@@ -63,7 +63,7 @@ pnpm build      # 同步模板 + tsc 类型检查 + 构建
 
 ## 技术栈
 
-React 18 · TypeScript（strict）· shadcn/ui new-york（`radix-ui` 单包）· Tailwind CSS v4 · tw-animate-css · zustand 4 · react-router 7 · lucide-react · sonner · （可选）Tauri 2
+React 18 · TypeScript（strict）· shadcn/ui new-york（`radix-ui` 单包）· Tailwind CSS v4 · tw-animate-css · zustand 4 · react-router 7 · lucide-react · sonner · （可选）Wails v2
 
 ## License
 

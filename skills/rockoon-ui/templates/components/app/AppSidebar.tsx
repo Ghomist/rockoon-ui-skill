@@ -149,7 +149,7 @@ function ActiveIndicator({
 
 /**
  * 可收起的侧栏：分组小标题、滑动选中指示器、收起时名字淡出 + tooltip、徽标。
- * 宽度 w-52 ↔ w-14，带宽度过渡。
+ * 宽度 w-52 ↔ w-14，带宽度过渡。底色 /95 不透明度、不加 backdrop-blur（下面的背景在动）。
  */
 export default function AppSidebar({
   entries,
@@ -166,7 +166,7 @@ export default function AppSidebar({
   return (
     <aside
       className={cn(
-        "relative z-10 flex shrink-0 flex-col border-r bg-sidebar/85 backdrop-blur-sm transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+        "relative z-10 flex shrink-0 flex-col border-r bg-sidebar/95 transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
         collapsed ? "w-14" : "w-52"
       )}
     >

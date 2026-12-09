@@ -2,27 +2,25 @@ import { useState } from "react";
 import { Clock, Gamepad2, Home, Languages, Monitor, Play, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import PageHeader from "@/components/app/PageHeader";
+import ScrollPage from "@/components/app/ScrollPage";
 import { StatTile, Tile, TileGrid } from "@/components/app/Tile";
 import { message } from "@/lib/rockoon-ui/feedback";
 
 export default function HomePage() {
   const [fullscreen, setFullscreen] = useState(true);
   return (
-    <div className="flex min-h-full flex-col">
-      <PageHeader
-        icon={Home}
-        title="首页"
-        subtitle="Tile / StatTile / TileGrid 示例"
-        sticky
-        actions={
-          <Button size="sm" onClick={() => message.success("已启动")}>
-            <Play />
-            启动
-          </Button>
-        }
-      />
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-5 lg:p-6">
+    <ScrollPage
+      icon={Home}
+      title="首页"
+      subtitle="Tile / StatTile / TileGrid 示例"
+      width="max-w-4xl"
+      actions={
+        <Button size="sm" onClick={() => message.success("已启动")}>
+          <Play />
+          启动
+        </Button>
+      }
+    >
         <div className="stagger grid gap-3 sm:grid-cols-3">
           <StatTile icon={<Clock />} label="累计时长" value="12:34:56" hint="本周 +2h" />
           <StatTile icon={<Gamepad2 />} label="已装内容" value="128" />
@@ -59,7 +57,6 @@ export default function HomePage() {
             onClick={() => message.info("点了卡片")}
           />
         </TileGrid>
-      </div>
-    </div>
+    </ScrollPage>
   );
 }

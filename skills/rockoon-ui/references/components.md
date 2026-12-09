@@ -14,9 +14,12 @@ labels?: { expand; collapse }
 导出 `SidebarTip`（收起时给自定义底部项加 tooltip）、`sidebarItemClass(active)`（自定义条目复用同一样式）。依赖 react-router 的 `Link` / `useLocation`。
 
 ### `PageHeader`
-`icon? title subtitle? actions? sticky? className?`
+`icon? title subtitle? actions? className?` —— 不做 sticky，放在滚动容器外面。
 
-### `ListPage`
+### `ScrollPage`
+`icon? title subtitle? actions? nav? scrollRef? width? children` —— 表单页 / 概览页骨架：固定页头 + 只滚内容区 + 可选左侧目录。
+
+### `ListPage`（同样是固定页头 + 只滚列表区）
 `icon? title subtitle? actions? loading? empty? onScroll? children` —— `loading` 显示转圈；`empty` 非 false 时替代列表。子元素自动 `.stagger-rows` + 分隔线。
 
 ### `FormSection`
@@ -83,7 +86,8 @@ fieldOf(obj, key, replace)      // 绑对象的某个键（不可变替换）
 
 ## 桌面（`--desktop`）
 
-`TitleBar{brand? center? actions?}` · `AppBrand{logo name version?}` · `WindowControls`（不在 Tauri 里时不渲染）。
+`TitleBar{brand? center? actions?}` · `AppBrand{logo name version?}` · `WindowControls`（没有窗口宿主时不渲染）。
+`window-host`：`WindowHost` 接口、`wailsWindowHost(overrides?)`、`setWindowHost()`、`getWindowHost()`。
 
 ## lib
 
@@ -91,4 +95,4 @@ fieldOf(obj, key, replace)      // 绑对象的某个键（不可变替换）
 - `feedback`：`message.{success,error,info,warning,loading,promise}` `dialog.{create,info,success,warning,error,confirm,close,closeAll}`
 - `activity`：`watchWindowActivity()` `useWindowActive()`
 - `pages`：`createPageRegistry()` → `{ page, preloadPages }`，`AnimatedRoutes{preload?}`，`whenIdle(cb)`
-- `platform`：`inTauri` `isMac` `isWindows` `isLinux`
+- `platform`：`inWails` `isMac` `isWindows` `isLinux`

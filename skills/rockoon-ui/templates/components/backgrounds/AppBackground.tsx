@@ -35,12 +35,13 @@ export default function AppBackground({ type }: { type: BackgroundId }) {
   const scripted = SCRIPTED.has(type);
   const Background = BACKGROUNDS[type] ?? null;
 
-  // 按类型换 key：切背景、刚启动时慢慢淡进来，而不是一帧冒出来
+  // 按类型换 key：切背景、刚启动时慢慢淡进来，而不是一帧冒出来。
+  // contain-strict + 独立合成层：背景重绘不波及前面的内容，前面滚动也不让背景重绘。
   return (
     <div
       aria-hidden
       key={scripted ? `${type}:${active}` : type}
-      className="pointer-events-none absolute inset-0 animate-in overflow-hidden duration-1000 ease-out fade-in-0"
+      className="pointer-events-none absolute inset-0 animate-in overflow-hidden contain-strict duration-1000 ease-out fade-in-0 [transform:translateZ(0)]"
     >
       {Background && (active || !scripted) && (
         <Suspense fallback={null}>

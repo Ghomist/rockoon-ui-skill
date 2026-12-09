@@ -3,10 +3,10 @@
 ## 分层
 
 ```
-组件 ──► store（zustand） / service（普通函数） ──► backend 封装（invoke / fetch） ──► 后端
+组件 ──► store（zustand） / service（普通函数） ──► backend 封装（Go 绑定 / fetch） ──► 后端
 ```
 
-- **组件里不直接 `invoke()` / `fetch()`**。所有 IPC / HTTP 集中在一个 `backend` 模块（一个对象导出各个方法），类型在那里定义一次。
+- **组件里不直接调后端**（`window.go.*` / `fetch()`）。所有 IPC / HTTP 集中在一个 `backend` 模块（一个对象导出各个方法），类型在那里定义一次。
 - service 是普通导出函数（不是 hook）：`launchGame()`、`importPackage()`。可以在组件外调用（深链、快捷键、定时器）。
 - store 用 zustand `create()`；需要按字段订阅副作用时加 `subscribeWithSelector`。
 

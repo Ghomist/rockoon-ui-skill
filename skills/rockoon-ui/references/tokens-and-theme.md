@@ -37,9 +37,9 @@
 
 | 用途 | 类 |
 |---|---|
-| 页面底 | `bg-background`；有背景动效时列表区 `bg-background/70`、头部 `bg-background/85 backdrop-blur-sm` |
-| 卡片 | `bg-card`；表单分区 `bg-card/80 backdrop-blur-[2px]` |
-| 侧栏 / 标题栏 | `bg-sidebar/85 backdrop-blur-sm` |
+| 页面底 | `bg-background`；有背景动效时列表区 `bg-background/70`、页头 `bg-background/95` |
+| 卡片 | `bg-card`；表单分区 `bg-card/92` |
+| 侧栏 / 标题栏 | `bg-sidebar/95` |
 | 图标块 | `bg-primary/10 text-primary`（页头再加 `ring-1 ring-primary/15 ring-inset`） |
 | 悬停行 | `hover:bg-accent/60`；选中 `bg-accent/70` |
 | 次要文字 | `text-muted-foreground`；更淡 `text-muted-foreground/70` |
@@ -47,6 +47,9 @@
 | 警告 | `text-warning` / `bg-warning` |
 | 危险 | `text-destructive`；危险图标按钮悬停 `hover:bg-destructive/10 hover:text-destructive` |
 | 分隔线 | `border` / `divide-border/70` |
+
+半透明层**不加 `backdrop-blur`**（WebView 里滚动 / 背景动画时每帧重算，见 motion.md「WebView 性能」）。
+背景透出来靠低不透明度，不靠模糊。
 
 状态色（success / warning / destructive）**固定色相**，不随主题色变——绿色永远表示成功。
 

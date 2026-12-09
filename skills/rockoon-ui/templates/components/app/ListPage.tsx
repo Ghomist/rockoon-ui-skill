@@ -37,10 +37,13 @@ export default function ListPage({
 }) {
   const showEmpty = !loading && empty != null && empty !== false;
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full flex-col overflow-hidden">
       <PageHeader icon={icon} title={title} subtitle={subtitle} actions={actions} />
       {/* bg-background/70：背景动效隐约透出来，但不影响阅读 */}
-      <div className="flex-1 overflow-auto bg-background/70" onScroll={onScroll}>
+      <div
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background/70"
+        onScroll={onScroll}
+      >
         {loading ? (
           <div className="flex items-center justify-center py-16">
             <Loader2 className="size-6 animate-spin text-muted-foreground" />
