@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 import {
   useDialogStore,
   type DialogVariant
-} from "@/lib/rockoon-ui/dialog-store";
+} from "@/scenes/launcher/lib/dialog-store";
 
 const VARIANT_ICON: Record<DialogVariant, [LucideIcon, string] | undefined> = {
   default: undefined,

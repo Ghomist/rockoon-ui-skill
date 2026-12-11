@@ -3,5 +3,4 @@ dist
 # 由 `pnpm sync` 从 skills/rockoon-ui/templates 拷进来，别直接改这里
 src/styles/
 src/lib/rockoon-ui/
-src/components/app/
-src/components/backgrounds/
+src/components/rockoon-ui/

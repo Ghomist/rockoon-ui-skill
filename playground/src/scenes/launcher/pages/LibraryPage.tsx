@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import { FileArchive, FolderOpen, FolderPlus, Import, Library, RefreshCw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import ListPage from "@/components/app/ListPage";
-import { EmptyState, ListRow, RowAction, Tag } from "@/components/app/ListRow";
-import { IconAction, ToolbarDivider, ToolbarSearch } from "@/components/app/Toolbar";
-import { dialog, message } from "@/lib/rockoon-ui/feedback";
+import ListPage from "@/scenes/launcher/components/ListPage";
+import { EmptyState, ListRow, RowAction, Tag } from "@/scenes/launcher/components/ListRow";
+import { IconAction, ToolbarDivider, ToolbarSearch } from "@/scenes/launcher/components/Toolbar";
+import { dialog, message } from "@/scenes/launcher/lib/feedback";
 
 interface Item {
   name: string;

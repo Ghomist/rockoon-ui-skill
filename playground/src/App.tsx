@@ -1,104 +1,31 @@
-import { useEffect } from "react";
-import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import { Boxes, Home, Library, LifeBuoy, Settings } from "lucide-react";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import AppToaster from "@/components/app/AppToaster";
-import GlobalDialogHost from "@/components/app/GlobalDialogHost";
-import TitleBar, { AppBrand } from "@/components/app/TitleBar";
-import AppSidebar, { SidebarTip, type SidebarEntry } from "@/components/app/AppSidebar";
-import StatusDot from "@/components/app/StatusDot";
-import AppBackground from "@/components/backgrounds/AppBackground";
-import { AnimatedRoutes, createPageRegistry } from "@/lib/rockoon-ui/pages";
+import { lazy, Suspense, useEffect } from "react";
 import { useAccent, useDarkMode } from "@/lib/rockoon-ui/theme";
 import { watchWindowActivity } from "@/lib/rockoon-ui/activity";
-import { message } from "@/lib/rockoon-ui/feedback";
-import { setPref, usePref } from "@/stores/pref";
+import { usePref } from "@/stores/pref";
 
-const { page, preloadPages } = createPageRegistry();
-const HomePage = page(() => import("@/pages/HomePage"));
-const LibraryPage = page(() => import("@/pages/LibraryPage"));
-const SettingsPage = page(() => import("@/pages/SettingsPage"));
-
-const entries: SidebarEntry[] = [
-  { kind: "link", label: "首页", to: "/home", icon: Home },
-  { kind: "section", label: "内容" },
-  { kind: "link", label: "资源库", to: "/library", icon: Library, badge: 3 },
-  {
-    kind: "action",
-    label: "打开新窗口",
-    icon: Boxes,
-    external: true,
-    onClick: () => message.info("这里可以打开新窗口或外部链接")
-  },
-  { kind: "section", label: "应用" },
-  { kind: "link", label: "设置", to: "/settings", icon: Settings }
-];
+/*
+ * 三个布局完全不同的场景，共用同一套 rockoon-ui 风格：
+ *   launcher  侧栏 + 列表 + 表单（最接近 Rockoon 本体）
+ *   board     顶栏标签 + 看板
+ *   focus     没有卡片、没有导航，居中一个计时器
+ * 它们是「风格怎么落到不同业务上」的例子，不是布局模板。
+ */
+const SCENES = {
+  launcher: lazy(() => import("@/scenes/launcher/LauncherScene")),
+  board: lazy(() => import("@/scenes/BoardScene")),
+  focus: lazy(() => import("@/scenes/FocusScene"))
+};
 
 export default function App() {
-  const theme = usePref(s => s.theme);
-  useDarkMode(theme);
+  useDarkMode(usePref(s => s.theme));
   useAccent(usePref(s => s.accent));
   useEffect(() => watchWindowActivity(), []);
 
+  const name = new URLSearchParams(location.search).get("scene") ?? "launcher";
+  const Scene = SCENES[name as keyof typeof SCENES] ?? SCENES.launcher;
   return (
-    <>
-      <AppToaster theme={theme === "auto" ? "system" : theme} />
-      <GlobalDialogHost />
-      <TooltipProvider delayDuration={300}>
-        <MainLayout />
-      </TooltipProvider>
-    </>
-  );
-}
-
-function MainLayout() {
-  const navigate = useNavigate();
-  const { pathname } = useLocation();
-  const collapsed = usePref(s => s.sidebarCollapsed);
-  const background = usePref(s => s.background);
-
-  // 恢复上次的页面；之后每次切页记下来
-  useEffect(() => {
-    const last = usePref.getState().route;
-    if (last && last !== pathname) navigate(last, { replace: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  useEffect(() => setPref({ route: pathname }), [pathname]);
-
-  return (
-    <div className="flex h-screen flex-col bg-background text-foreground">
-      <TitleBar
-        brand={<AppBrand logo={<Boxes />} name="Playground" version="0.1.0" />}
-      />
-      <div className="relative flex flex-1 overflow-hidden">
-        {/* 背景层在 main 外面：切页不重挂载，内容高度也撑不动它 */}
-        <AppBackground type={background} />
-        <AppSidebar
-          entries={entries}
-          collapsed={collapsed}
-          onCollapsedChange={v => setPref({ sidebarCollapsed: v })}
-          labels={{ expand: "展开侧栏", collapse: "收起侧栏" }}
-          footer={c => (
-            <SidebarTip collapsed={c} label="空闲">
-              <div className="flex h-8 items-center gap-2.5 px-3 text-xs text-muted-foreground">
-                <StatusDot active={false} />
-                {!c && <span className="truncate">空闲</span>}
-                {!c && <LifeBuoy className="ml-auto size-3.5" />}
-              </div>
-            </SidebarTip>
-          )}
-        />
-        <main className="relative flex-1 overflow-auto">
-          <AnimatedRoutes preload={preloadPages}>
-            <Routes>
-              <Route path="/home" element={<HomePage />} />
-              <Route path="/library" element={<LibraryPage />} />
-              <Route path="/settings" element={<SettingsPage />} />
-              <Route path="*" element={<Navigate to="/home" replace />} />
-            </Routes>
-          </AnimatedRoutes>
-        </main>
-      </div>
-    </div>
+    <Suspense fallback={null}>
+      <Scene />
+    </Suspense>
   );
 }

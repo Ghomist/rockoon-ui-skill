@@ -2,9 +2,9 @@ import { useState } from "react";
 import { Clock, Gamepad2, Home, Languages, Monitor, Play, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import ScrollPage from "@/components/app/ScrollPage";
-import { StatTile, Tile, TileGrid } from "@/components/app/Tile";
-import { message } from "@/lib/rockoon-ui/feedback";
+import ScrollPage from "@/scenes/launcher/components/ScrollPage";
+import { StatTile, Tile, TileGrid } from "@/scenes/launcher/components/Tile";
+import { message } from "@/scenes/launcher/lib/feedback";
 
 export default function HomePage() {
   const [fullscreen, setFullscreen] = useState(true);

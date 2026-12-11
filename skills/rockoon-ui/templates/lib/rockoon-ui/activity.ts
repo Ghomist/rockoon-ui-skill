@@ -1,31 +1,41 @@
-import { create } from "zustand";
+import { useSyncExternalStore } from "react";
 
-/**
- * 窗口在不在前台。失焦、最小化、隐藏到托盘都算「不在」：这时没人看界面，
- * 背景动效、CSS 动画一律停掉，几乎不占 CPU / GPU。
+/*
+ * 窗口 / 标签页在不在前台。没人看的时候背景动效停掉，几乎不占 CPU / GPU。
  *
- * - `useWindowActive()` 给 JS 驱动的动效（canvas、定时器、requestAnimationFrame）用，不在前台就卸掉；
- * - `<html data-idle>` 给 CSS 用：rockoon-ui.css 把所有 animation 暂停。
+ * - `<html data-idle>` 给 CSS 用：rockoon-ui.css 据此暂停背景漂移和 .ambient；
+ * - `useWindowActive()` 给 JS 驱动的动效（canvas、定时器、rAF）用，不在前台就停掉或卸掉。
  */
-export const useWindowActiveStore = create<{ active: boolean }>(() => ({
-  active: true
-}));
+let active = true;
+const listeners = new Set<() => void>();
 
-export const useWindowActive = () => useWindowActiveStore(s => s.active);
+export function useWindowActive(): boolean {
+  return useSyncExternalStore(
+    cb => {
+      listeners.add(cb);
+      return () => listeners.delete(cb);
+    },
+    () => active,
+    () => true
+  );
+}
 
-/** 在窗口根组件里调一次：`useEffect(() => watchWindowActivity(), [])` */
+/** 在根组件里调一次：`useEffect(() => watchWindowActivity(), [])` */
 export function watchWindowActivity(): () => void {
   let timer = 0;
+  const set = (next: boolean) => {
+    document.documentElement.toggleAttribute("data-idle", !next);
+    if (next === active) return;
+    active = next;
+    listeners.forEach(fn => fn());
+  };
   const update = () => {
     // 焦点挪进页面里的 iframe 时 window 也会 blur，等一拍再用 hasFocus 判断
     window.clearTimeout(timer);
-    timer = window.setTimeout(() => {
-      const active =
-        document.visibilityState === "visible" && document.hasFocus();
-      if (useWindowActiveStore.getState().active !== active)
-        useWindowActiveStore.setState({ active });
-      document.documentElement.toggleAttribute("data-idle", !active);
-    }, 0);
+    timer = window.setTimeout(
+      () => set(document.visibilityState === "visible" && document.hasFocus()),
+      0
+    );
   };
   window.addEventListener("focus", update);
   window.addEventListener("blur", update);
@@ -36,6 +46,6 @@ export function watchWindowActivity(): () => void {
     window.removeEventListener("focus", update);
     window.removeEventListener("blur", update);
     document.removeEventListener("visibilitychange", update);
-    document.documentElement.removeAttribute("data-idle");
+    set(true);
   };
 }

@@ -24,7 +24,7 @@ export default function StatusDot({
       {active && (
         <span
           className={cn(
-            "absolute inline-flex size-full animate-ping rounded-full opacity-60",
+            "ambient absolute inline-flex size-full animate-ping rounded-full opacity-60",
             color
           )}
         />

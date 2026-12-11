@@ -1,12 +1,4 @@
-import {
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ComponentType,
-  type CSSProperties,
-  type ReactNode,
-  type RefObject
-} from "react";
+import { type ComponentType, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ExternalLink, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import {
@@ -14,6 +6,7 @@ import {
   TooltipContent,
   TooltipTrigger
 } from "@/components/ui/tooltip";
+import SlidingIndicator from "@/components/rockoon-ui/SlidingIndicator";
 import { cn } from "@/lib/utils";
 
 type Icon = ComponentType<{ className?: string }>;
@@ -40,7 +33,7 @@ interface Props {
   labels?: { expand: string; collapse: string };
 }
 
-// 选中底色不画在项上，由 <ActiveIndicator> 统一画一块、切页时滑过去。
+// 选中底色不画在项上，由 <SlidingIndicator> 统一画一块、切页时滑过去。
 // 内边距收起 / 展开都一样（px-3 正好让图标在 w-14 里居中），宽度变化时图标不跳。
 export const sidebarItemClass = (active: boolean) =>
   cn(
@@ -91,63 +84,6 @@ function ItemLabel({
 }
 
 /**
- * 选中项的底色 + 左侧竖条。量 nav 里 `[data-active="true"]` 那一项的位置，
- * 换页时从旧位置滑过去；侧栏收起 / 条目变化时用 ResizeObserver 跟着走。
- * 新加的可选中条目必须带 `data-active`。
- */
-function ActiveIndicator({
-  navRef,
-  deps
-}: {
-  navRef: RefObject<HTMLElement | null>;
-  deps: unknown[];
-}) {
-  const [style, setStyle] = useState<CSSProperties>({ opacity: 0 });
-  const ready = useRef(false);
-
-  useLayoutEffect(() => {
-    const nav = navRef.current;
-    if (!nav) return;
-    const measure = () => {
-      const el = nav.querySelector<HTMLElement>('[data-active="true"]');
-      if (!el || !el.offsetParent) {
-        setStyle(prev => ({ ...prev, opacity: 0 }));
-        return;
-      }
-      setStyle({
-        opacity: 1,
-        height: el.offsetHeight,
-        width: el.offsetWidth,
-        left: el.offsetLeft,
-        transform: `translateY(${el.offsetTop}px)`,
-        // 第一次直接就位，别从顶上滑下来
-        transition: ready.current ? undefined : "none"
-      });
-    };
-    measure();
-    const raf = requestAnimationFrame(() => (ready.current = true));
-    const ro = new ResizeObserver(measure);
-    ro.observe(nav);
-    for (const child of Array.from(nav.children)) ro.observe(child);
-    return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
-
-  return (
-    <span
-      aria-hidden
-      className="pointer-events-none absolute top-0 rounded-md bg-sidebar-accent transition-[transform,height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-      style={style}
-    >
-      <span className="absolute top-1.5 bottom-1.5 left-0 w-[3px] rounded-full bg-sidebar-primary" />
-    </span>
-  );
-}
-
-/**
  * 可收起的侧栏：分组小标题、滑动选中指示器、收起时名字淡出 + tooltip、徽标。
  * 宽度 w-52 ↔ w-14，带宽度过渡。底色 /95 不透明度、不加 backdrop-blur（下面的背景在动）。
  */
@@ -159,7 +95,6 @@ export default function AppSidebar({
   labels = { expand: "Expand sidebar", collapse: "Collapse sidebar" }
 }: Props) {
   const { pathname } = useLocation();
-  const navRef = useRef<HTMLElement>(null);
   const isActive = (to: string) =>
     pathname === to || pathname.startsWith(to + "/");
 
@@ -171,13 +106,14 @@ export default function AppSidebar({
       )}
     >
       <nav
-        ref={navRef}
         className="relative flex flex-1 flex-col gap-0.5 overflow-x-hidden overflow-y-auto px-2 py-3 [scrollbar-width:thin]"
       >
-        <ActiveIndicator
-          navRef={navRef}
-          deps={[pathname, collapsed, entries.length]}
-        />
+        <SlidingIndicator
+          activeKey={`${pathname}:${collapsed}:${entries.length}`}
+          className="bg-sidebar-accent"
+        >
+          <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-sidebar-primary" />
+        </SlidingIndicator>
         {entries.map((entry, i) => {
           if (entry.kind === "section") {
             // 收起 / 展开高度不变：文字淡出、换成一条分隔线，下面的项不会上下跳

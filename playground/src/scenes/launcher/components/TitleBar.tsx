@@ -2,8 +2,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Copy, Minus, Square, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { isMac } from "@/lib/rockoon-ui/platform";
-import { getWindowHost } from "@/lib/rockoon-ui/window-host";
+import { isMac } from "@/scenes/launcher/lib/platform";
+import { getWindowHost } from "@/scenes/launcher/lib/window-host";
 
 /**
  * 无边框窗口的自定义标题栏（Wails：`options.App{ Frameless: true }`）。

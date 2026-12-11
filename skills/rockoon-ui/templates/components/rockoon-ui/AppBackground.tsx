@@ -26,9 +26,9 @@ export type BackgroundId = keyof typeof BACKGROUNDS;
 const SCRIPTED = new Set<BackgroundId>([]);
 
 /**
- * 主内容区后面的背景层。放在 main 外面、路由外面（切页不重挂载、内容高度不影响它），
- * 外层容器 `pointer-events-none absolute inset-0 overflow-hidden`。
- * 侧栏 / 标题栏 / 列表用半透明底色（bg-sidebar/85、bg-background/70）让它隐约透出来。
+ * 氛围背景层。放进任意 `relative` 容器的最底下（全屏、某个面板、登录页的一侧都行），
+ * 前景用半透明底色（如 bg-background/70、bg-card/92）让它隐约透出来。
+ * 尽量别放在会随切页重挂载、随内容变高的元素里。
  */
 export default function AppBackground({ type }: { type: BackgroundId }) {
   const active = useWindowActive();

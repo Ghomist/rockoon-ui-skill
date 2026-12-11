@@ -13,7 +13,7 @@ import PageHeader from "./PageHeader";
  * ```
  *
  * 页头在滚动容器**外面**，而不是 sticky + 半透明模糊：后者在 WebView 里每滚一帧都要
- * 重绘模糊层，长表单明显卡顿（Rockoon 实测）。左侧目录同理放在滚动容器外，并 contain。
+ * 重绘模糊层，长表单明显卡顿。左侧目录同理放在滚动容器外，并 contain。
  *
  * ```tsx
  * const scrollRef = useRef<HTMLDivElement>(null);

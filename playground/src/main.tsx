@@ -4,7 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import App from "./App";
 import { setPref } from "@/stores/pref";
 
-// 截图 / 演示用：?route=/library&theme=dark&accent=rose 直接打开指定状态
+// 演示用：?scene=board&theme=dark&accent=rose 直接打开指定状态（launcher 场景还支持 ?route=/library）
 const q = new URLSearchParams(location.search);
 if (q.get("route")) setPref({ route: q.get("route")! });
 const theme = q.get("theme");

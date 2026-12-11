@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { AccentId, ThemeMode } from "@/lib/rockoon-ui/theme";
-import type { BackgroundId } from "@/components/backgrounds/AppBackground";
+import type { BackgroundId } from "@/components/rockoon-ui/AppBackground";
 
 interface Pref {
   theme: ThemeMode;

@@ -1,13 +1,13 @@
 import { useRef } from "react";
 import { Bell, Bug, Palette, Settings2, User } from "lucide-react";
-import ScrollPage from "@/components/app/ScrollPage";
-import FormSection from "@/components/app/FormSection";
-import SchemaForm, { field, type SchemaItem } from "@/components/app/SchemaForm";
-import SectionNav, { type SectionNavItem } from "@/components/app/SectionNav";
-import AccentPicker from "@/components/app/AccentPicker";
-import { scrollToSection, useScrollSpy } from "@/lib/rockoon-ui/scroll-spy";
-import { dialog, message } from "@/lib/rockoon-ui/feedback";
-import { isMac } from "@/lib/rockoon-ui/platform";
+import ScrollPage from "@/scenes/launcher/components/ScrollPage";
+import FormSection from "@/scenes/launcher/components/FormSection";
+import SchemaForm, { field, type SchemaItem } from "@/scenes/launcher/components/SchemaForm";
+import SectionNav, { type SectionNavItem } from "@/scenes/launcher/components/SectionNav";
+import AccentPicker from "@/components/rockoon-ui/AccentPicker";
+import { scrollToSection, useScrollSpy } from "@/scenes/launcher/lib/scroll-spy";
+import { dialog, message } from "@/scenes/launcher/lib/feedback";
+import { isMac } from "@/scenes/launcher/lib/platform";
 import { setPref, usePref } from "@/stores/pref";
 
 const SECTIONS: SectionNavItem[] = [

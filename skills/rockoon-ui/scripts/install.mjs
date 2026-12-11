@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 /**
- * 把 rockoon-ui 的模板拷进一个 React + shadcn 项目，并检查缺的依赖 / shadcn 组件。
+ * 把 rockoon-ui 的风格文件（配色 / 动效 CSS、主题 hooks、背景、几个小件）拷进项目，并检查缺的依赖。
  *
- *   node install.mjs <项目根目录> [--src src] [--desktop] [--force] [--dry-run]
+ *   node install.mjs <项目根目录> [--src src] [--force] [--dry-run]
  *
- * - --desktop：额外拷贝桌面壳组件（templates/desktop/：无边框标题栏 + 窗口按钮 + 窗口宿主适配器，默认对接 Wails v2）。
  * - 默认不覆盖已存在的文件（项目里改过的版本优先）；--force 覆盖。
  * - 模板里的导入用 `@/` 别名（shadcn 的默认约定），项目需配好 `@/* -> src/*`。
  * - 只打印需要安装的东西，不替你跑 pnpm / shadcn。
@@ -28,7 +27,7 @@ const positional = args.filter(
 
 if (!positional[0] || flag("help")) {
   console.log(
-    "usage: node install.mjs <project-root> [--src src] [--desktop] [--force] [--dry-run]"
+    "usage: node install.mjs <project-root> [--src src] [--force] [--dry-run]"
   );
   process.exit(positional[0] ? 0 : 1);
 }
@@ -37,7 +36,6 @@ const root = path.resolve(positional[0]);
 const srcDir = path.join(root, option("src", "src"));
 const force = flag("force");
 const dryRun = flag("dry-run");
-const desktop = flag("desktop");
 
 if (!fs.existsSync(path.join(root, "package.json"))) {
   console.error(`✗ ${root} 下没有 package.json`);
@@ -54,13 +52,7 @@ const walk = dir =>
 let copied = 0;
 let skipped = 0;
 for (const file of walk(templates)) {
-  let rel = path.relative(templates, file);
-  const parts = rel.split(path.sep);
-  // templates/desktop/** 只在 --desktop 时拷贝，去掉 desktop/ 前缀落到同样的位置
-  if (parts[0] === "desktop") {
-    if (!desktop) continue;
-    rel = parts.slice(1).join(path.sep);
-  }
+  const rel = path.relative(templates, file);
   const dest = path.join(srcDir, rel);
   const exists = fs.existsSync(dest);
   if (exists && !force) {
@@ -83,16 +75,10 @@ console.log(
 const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 const deps = { ...pkg.dependencies, ...pkg.devDependencies };
 const needed = [
-  "react-router-dom",
-  "zustand",
-  "sonner",
   "lucide-react",
-  "radix-ui",
-  "class-variance-authority",
   "clsx",
   "tailwind-merge",
   "tailwindcss",
-  "@tailwindcss/vite",
   "tw-animate-css"
 ];
 const missingDeps = needed.filter(d => !deps[d]);
@@ -100,47 +86,17 @@ if (missingDeps.length) {
   console.log(`\n缺少依赖：\n  pnpm add ${missingDeps.join(" ")}`);
 }
 
-// ── shadcn 组件检查 ──────────────────────────────────────
-// 模板用到的 shadcn 组件（new-york 风格，radix-ui 单包）
-const primitives = [
-  "badge",
-  "button",
-  "card",
-  "dialog",
-  "hover-card",
-  "input",
-  "label",
-  "select",
-  "separator",
-  "slider",
-  "switch",
-  "tooltip"
-];
-let uiDir = path.join(srcDir, "components/ui");
-const componentsJson = path.join(root, "components.json");
-if (fs.existsSync(componentsJson)) {
-  const alias = JSON.parse(fs.readFileSync(componentsJson, "utf8")).aliases?.ui;
-  if (alias?.startsWith("@/")) uiDir = path.join(srcDir, alias.slice(2));
-} else {
-  console.log("\n没有 components.json：先 `pnpm dlx shadcn@latest init`（style 选 new-york）。");
-}
-const missingUi = primitives.filter(
-  p => !fs.existsSync(path.join(uiDir, `${p}.tsx`))
-);
-if (missingUi.length) {
-  console.log(`\n缺少 shadcn 组件：\n  pnpm dlx shadcn@latest add ${missingUi.join(" ")}`);
-}
-const buttonFile = path.join(uiDir, "button.tsx");
-if (fs.existsSync(buttonFile) && !fs.readFileSync(buttonFile, "utf8").includes("icon-sm")) {
-  console.log(
-    "\nbutton.tsx 没有 `icon-sm` 尺寸（老版本 shadcn）：重新 `shadcn add button` 或手动补上 size 变体。"
-  );
+// ── 项目约定检查 ─────────────────────────────────────────
+for (const [file, hint] of [
+  ["lib/utils.ts", "小件用到 shadcn 的 cn()：先 `pnpm dlx shadcn@latest init`"],
+  ["components/ui/tooltip.tsx", "AccentPicker 用到 tooltip：`pnpm dlx shadcn@latest add tooltip`"]
+]) {
+  if (!fs.existsSync(path.join(srcDir, file))) console.log(`\n没有 ${file}。${hint}`);
 }
 
 console.log(`
 下一步：
-  1. 入口 CSS 换成 / 引入 src/styles/rockoon-ui.css（它已包含 tailwindcss、tw-animate-css、sonner 样式）
-  2. 根组件挂 <AppToaster theme=…/> 和 <GlobalDialogHost />，调用 useDarkMode / useAccent，
-     并 useEffect(() => watchWindowActivity(), [])
-  3. 按 SKILL.md 的「应用骨架」搭 [TitleBar] + AppSidebar + main
+  1. 入口 CSS 里 @import "./styles/rockoon-ui.css"（已包含 tailwindcss 与 tw-animate-css，去掉重复的引入和旧的颜色变量）
+  2. 根组件里按需调用 useDarkMode(mode)、useAccent(id)、useEffect(() => watchWindowActivity(), [])
+  3. 页面怎么搭由你的业务决定；风格参考 SKILL.md 与 references/
 `);

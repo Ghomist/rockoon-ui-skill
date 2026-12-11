@@ -27,7 +27,7 @@ export function Tile({
       className={cn(
         "flex items-center gap-3 rounded-xl border bg-card p-4 shadow-xs",
         onClick &&
-          "cursor-pointer transition-[background-color,translate] hover:-translate-y-0.5 hover:bg-accent/40",
+          "cursor-pointer transition-[border-color,box-shadow,background-color] duration-150 hover:border-primary/40 hover:bg-accent/40 hover:shadow-sm",
         className
       )}
       onClick={onClick}
